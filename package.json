@@ -1,0 +1,46 @@
+{
+  "name": "weread-thief",
+  "version": "1.0.6",
+  "description": "微信读书桌面阅读壳",
+  "main": "src/main/index.js",
+  "author": "BoomRyder",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "tray-icon": "node scripts/gen-icon.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.boomryder.wereadthief",
+    "productName": "WeRead-Thief",
+    "copyright": "Copyright © 2026 MΛØ",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "compression": "maximum",
+    "win": {
+      "icon": "build/icon.png",
+      "executableName": "WeRead",
+      "legalTrademarks": "MΛØ",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

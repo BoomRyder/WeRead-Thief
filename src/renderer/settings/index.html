@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>设置</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <aside class="rail">
+    <h1 class="product">WeRead<br>Thief</h1>
+    <nav class="nav" aria-label="设置分组">
+      <button type="button" class="nav-item is-current" data-section="reader">阅读</button>
+      <button type="button" class="nav-item" data-section="shortcuts">快捷键</button>
+      <button type="button" class="nav-item" data-section="about">关于</button>
+    </nav>
+  </aside>
+  <main class="sheet">
+    <section id="section-reader" class="section">
+      <h2>阅读</h2>
+      <div class="row">
+        <span class="label">打开书籍正文时进入沉浸</span>
+        <button type="button" class="toggle" data-reader="immersiveDefault" aria-pressed="true">开</button>
+      </div>
+      <div class="row">
+        <span class="label">无图</span>
+        <button type="button" class="toggle" data-reader="hideImages" aria-pressed="false">关</button>
+      </div>
+      <div class="row row-opacity">
+        <span class="label">透明度</span>
+        <div class="opacity-controls">
+          <span class="opacity-end">0</span>
+          <input id="opacity" type="range" min="0" max="100" step="1" value="0" aria-label="透明度">
+          <span class="opacity-end">100</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">快捷档</span>
+        <div class="choice-row" role="group" aria-label="透明度快捷档">
+          <button type="button" class="choice" data-opacity="0">0</button>
+          <button type="button" class="choice" data-opacity="50">50</button>
+          <button type="button" class="choice" data-opacity="100">100</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">配色</span>
+        <div class="choice-row" role="group" aria-label="配色">
+          <button type="button" class="choice" data-scheme="site">跟随</button>
+          <button type="button" class="choice" data-scheme="light">白底黑字</button>
+          <button type="button" class="choice" data-scheme="dark">黑底白字</button>
+        </div>
+      </div>
+      <p id="reader-error" class="error" hidden></p>
+    </section>
+
+    <section id="section-shortcuts" class="section" hidden>
+      <h2>快捷键</h2>
+      <p class="hint">点键位后按下新组合，Esc 取消。</p>
+      <div id="shortcut-list" class="shortcut-list"></div>
+      <p id="shortcut-error" class="error" hidden></p>
+    </section>
+
+    <section id="section-about" class="section" hidden>
+      <h2>关于</h2>
+      <div class="row">
+        <span class="label">版本</span>
+        <span id="app-version" class="value"></span>
+      </div>
+      <div class="row">
+        <span class="label">配置目录</span>
+        <button type="button" id="open-config-dir" class="text-button">打开配置目录</button>
+      </div>
+      <p id="about-error" class="error" hidden></p>
+    </section>
+  </main>
+  <script src="settings.js"></script>
+</body>
+</html>
