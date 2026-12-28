@@ -5,7 +5,7 @@
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![platform](https://img.shields.io/badge/platform-Windows-blue)](#-快速开始)
 [![electron](https://img.shields.io/badge/Electron-33-47848F)](https://www.electronjs.org/)
-[![version](https://img.shields.io/badge/version-1.0.6-lightgrey)](./package.json)
+[![version](https://img.shields.io/badge/version-1.0.0-lightgrey)](./package.json)
 
 [✨ 核心特性](#-核心特性) • [🚀 快速开始](#-快速开始) • [📸 界面预览](#-界面预览) • [⌨️ 快捷键](#-快捷键) • [⚙️ 配置与数据](#-配置与数据) • [🔧 开发与构建](#-开发与构建) • [📜 使用声明](#-使用声明)
 
@@ -28,7 +28,7 @@ WeRead-Thief 用 Electron 打开 [https://weread.qq.com/](https://weread.qq.com/
 
 ## 🚀 快速开始
 
-需要 Windows、Node.js 和 npm。本阶段没有安装包，开发期直接启动：
+需要 Windows。安装版直接运行安装包；开发期需要 Node.js 和 npm：
 
 ```bash
 npm install
@@ -114,9 +114,11 @@ Windows 上如果当前 shell 带着 `ELECTRON_RUN_AS_NODE=1`，Electron 会退�
 ```bash
 npm install    # 安装依赖
 npm start      # 启动阅读窗口
+npm run pack   # 生成 dist/win-unpacked
+npm run installer  # 生成 dist/WeRead-Thief-1.0.0-Setup.exe
 ```
 
-本阶段没有安装包。
+安装包默认装到 `%LOCALAPPDATA%\Programs\WeRead-Thief`，不需要管理员权限。
 
 ### 目录
 
@@ -129,6 +131,7 @@ src/styles/               注入样式
 src/shared/               主进程共用的纯逻辑
 assets/                   运行时图标
 docs/screenshots/         README 截图
+installer/                Inno Setup 安装脚本
 ```
 
 阅读窗口保持 `contextIsolation: true`、`nodeIntegration: false`。翻页、canvas 改色和主题同步放在 `src/inject/`，由主进程注入页面主世界。

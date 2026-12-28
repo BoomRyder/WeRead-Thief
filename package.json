@@ -1,6 +1,6 @@
 {
   "name": "weread-thief",
-  "version": "1.0.6",
+  "version": "1.0.0",
   "description": "微信读书桌面阅读壳",
   "main": "src/main/index.js",
   "author": "BoomRyder",
@@ -9,7 +9,9 @@
     "start": "electron .",
     "icon": "node scripts/make-icon.js",
     "tray-icon": "node scripts/gen-icon.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "pack": "electron-builder --win dir --x64",
+    "installer": "node installer/build-installer.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -25,17 +27,19 @@
     },
     "files": [
       "src/**/*",
-      "assets/**/*",
+      "assets/icon.png",
       "package.json"
     ],
+    "asar": true,
+    "electronDist": "node_modules/electron/dist",
     "compression": "maximum",
     "win": {
-      "icon": "build/icon.png",
-      "executableName": "WeRead",
+      "icon": "assets/icon.png",
+      "executableName": "WeRead-Thief",
       "legalTrademarks": "MΛØ",
       "target": [
         {
-          "target": "portable",
+          "target": "dir",
           "arch": [
             "x64"
           ]
