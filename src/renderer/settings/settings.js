@@ -15,8 +15,13 @@ const SLIDERS = {
 }
 
 const api = window.wereadSettings
+let savedConfig = null
 let currentConfig = null
 let recording = null
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value))
+}
 
 function showError(message) {
   const el = document.getElementById('error')
@@ -28,6 +33,32 @@ function keyText(value) {
   return value ? value : '未设置'
 }
 
+// 只提交改动过的项，避免覆盖设置窗口打开期间由快捷键切换的阅读模式。
+function changedFields() {
+  const reader = {}
+  const shortcuts = {}
+  for (const key of Object.keys(currentConfig.reader)) {
+    if (currentConfig.reader[key] !== savedConfig.reader[key]) reader[key] = currentConfig.reader[key]
+  }
+  for (const action of Object.keys(currentConfig.shortcuts)) {
+    if (currentConfig.shortcuts[action].keys[0] !== savedConfig.shortcuts[action].keys[0]) {
+      shortcuts[action] = currentConfig.shortcuts[action]
+    }
+  }
+  return { reader, shortcuts }
+}
+
+function hasChanges() {
+  const patch = changedFields()
+  return Object.keys(patch.reader).length > 0 || Object.keys(patch.shortcuts).length > 0
+}
+
+function updateStatus(message) {
+  const dirty = hasChanges()
+  document.getElementById('save').disabled = !dirty
+  document.getElementById('status').textContent = message || (dirty ? '有未保存的修改' : '')
+}
+
 function setSegment(id, value) {
   const group = document.getElementById(id)
   group.dataset.value = value
@@ -36,29 +67,17 @@ function setSegment(id, value) {
   }
 }
 
-function segmentValue(id) {
-  return document.getElementById(id).dataset.value
-}
-
-function readSliders() {
-  const values = {}
-  for (const [id, slider] of Object.entries(SLIDERS)) {
-    values[slider.key] = Number(document.getElementById(id).value)
-  }
-  return values
-}
-
-function refreshSliders() {
+function refreshPreview() {
+  const values = currentConfig.reader
   for (const [id, slider] of Object.entries(SLIDERS)) {
     const input = document.getElementById(id)
-    const value = Number(input.value)
+    const value = values[slider.key]
     const min = Number(input.min)
     const max = Number(input.max)
     input.style.setProperty('--progress', ((value - min) / (max - min)) * 100 + '%')
     input.nextElementSibling.textContent = slider.format(value)
   }
-  const values = readSliders()
-  const light = segmentValue('color-scheme') !== 'dark'
+  const light = values.colorScheme !== 'dark'
   const preview = document.getElementById('preview')
   preview.style.background = light ? '#ffffff' : '#111111'
   preview.style.color = light ? '#1a1a1a' : '#f2f2f2'
@@ -70,12 +89,13 @@ function refreshSliders() {
 
 function render(config) {
   currentConfig = config
+  recording = null
   setSegment('reading-mode', config.reader.mode)
   setSegment('color-scheme', config.reader.colorScheme)
   for (const [id, slider] of Object.entries(SLIDERS)) {
     document.getElementById(id).value = String(config.reader[slider.key])
   }
-  refreshSliders()
+  refreshPreview()
 
   const list = document.getElementById('shortcut-list')
   list.replaceChildren()
@@ -94,6 +114,12 @@ function render(config) {
     row.append(button)
     list.append(row)
   }
+  updateStatus()
+}
+
+function load(config) {
+  savedConfig = clone(config)
+  render(clone(config))
 }
 
 function displayKey(event) {
@@ -108,16 +134,16 @@ function displayKey(event) {
   return event.key || ''
 }
 
-async function save(patch) {
-  if (!api || !currentConfig) return
-  const result = await api.saveConfig(patch)
+async function save() {
+  if (!api || !currentConfig || !hasChanges()) return
+  const result = await api.saveConfig(changedFields())
   if (!result || !result.ok) {
     showError((result && result.reason) || '保存失败')
-    render(currentConfig)
     return
   }
   showError('')
-  render(result.config)
+  load(result.config)
+  updateStatus('已保存')
 }
 
 function showPage(name) {
@@ -132,10 +158,11 @@ function showPage(name) {
 function bindSegment(id, key) {
   document.getElementById(id).addEventListener('click', event => {
     const button = event.target.closest('button')
-    if (!button || button.dataset.value === segmentValue(id)) return
+    if (!button) return
+    currentConfig.reader[key] = button.dataset.value
     setSegment(id, button.dataset.value)
-    refreshSliders()
-    save({ reader: { [key]: button.dataset.value } })
+    refreshPreview()
+    updateStatus()
   })
 }
 
@@ -152,12 +179,10 @@ async function boot() {
   document.querySelector('.sidebar').addEventListener('click', event => {
     const item = event.target.closest('.nav-item')
     if (!item) return
-    if (recording) {
-      recording = null
-      if (currentConfig) render(currentConfig)
-    }
+    if (recording && currentConfig) render(currentConfig)
     showPage(item.dataset.page)
   })
+  document.getElementById('exit').addEventListener('click', () => window.close())
 
   if (!api) {
     showError('设置接口不可用')
@@ -168,21 +193,35 @@ async function boot() {
     showError('无法读取配置')
     return
   }
-  render(config)
+  load(config)
   renderAbout()
 
   for (const [id, slider] of Object.entries(SLIDERS)) {
     const input = document.getElementById(id)
-    input.addEventListener('input', refreshSliders)
-    input.addEventListener('change', () => save({ reader: { [slider.key]: Number(input.value) } }))
+    input.addEventListener('input', () => {
+      currentConfig.reader[slider.key] = Number(input.value)
+      refreshPreview()
+      updateStatus()
+    })
   }
   bindSegment('reading-mode', 'mode')
   bindSegment('color-scheme', 'colorScheme')
 
+  document.getElementById('save').addEventListener('click', save)
+  document.getElementById('reset').addEventListener('click', async () => {
+    const defaults = await api.getDefaults()
+    if (!defaults) {
+      showError('无法读取默认值')
+      return
+    }
+    showError('')
+    render({ ...currentConfig, reader: defaults.reader, shortcuts: defaults.shortcuts })
+  })
+
   window.addEventListener('focus', async () => {
-    if (recording) return
+    if (recording || hasChanges()) return
     const latest = await api.getConfig()
-    if (latest) render(latest)
+    if (latest && !hasChanges()) load(latest)
   })
 
   document.getElementById('shortcut-list').addEventListener('click', event => {
@@ -197,12 +236,10 @@ async function boot() {
     button.textContent = '按下快捷键'
   })
 
-  document.addEventListener('keydown', async event => {
+  document.addEventListener('keydown', event => {
     if (!recording || !currentConfig) return
     event.preventDefault()
     if (event.key === 'Escape') {
-      recording.classList.remove('is-recording')
-      recording = null
       render(currentConfig)
       return
     }
@@ -213,10 +250,8 @@ async function boot() {
     if (event.shiftKey) parts.push('Shift')
     parts.push(displayKey(event))
     const action = recording.dataset.action
-    const keys = [parts.join('+')]
-    recording.classList.remove('is-recording')
-    recording = null
-    await save({ shortcuts: { [action]: { keys, scope: 'global' } } })
+    currentConfig.shortcuts[action] = { keys: [parts.join('+')], scope: 'global' }
+    render(currentConfig)
   })
 }
 

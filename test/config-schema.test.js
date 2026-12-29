@@ -4,10 +4,10 @@ const { DEFAULT_CONFIG, mergeConfig } = require('../src/shared/config-schema')
 
 describe('config-schema', () => {
   it('uses global defaults for boss, paging and immersive toggle', () => {
-    assert.deepEqual(DEFAULT_CONFIG.shortcuts.boss, { keys: ['Alt+Q'], scope: 'global' })
-    assert.deepEqual(DEFAULT_CONFIG.shortcuts.nextPage, { keys: ['Down'], scope: 'global' })
-    assert.deepEqual(DEFAULT_CONFIG.shortcuts.prevPage, { keys: ['Up'], scope: 'global' })
-    assert.deepEqual(DEFAULT_CONFIG.shortcuts.toggleImmersive, { keys: ['Alt+I'], scope: 'global' })
+    assert.deepEqual(DEFAULT_CONFIG.shortcuts.boss, { keys: ['Alt+Z'], scope: 'global' })
+    assert.deepEqual(DEFAULT_CONFIG.shortcuts.nextPage, { keys: ['Ctrl+Down'], scope: 'global' })
+    assert.deepEqual(DEFAULT_CONFIG.shortcuts.prevPage, { keys: ['Ctrl+Up'], scope: 'global' })
+    assert.deepEqual(DEFAULT_CONFIG.shortcuts.toggleImmersive, { keys: ['Alt+U'], scope: 'global' })
     assert.equal(Object.hasOwn(DEFAULT_CONFIG.shortcuts, 'noImage'), false)
     assert.equal(Object.hasOwn(DEFAULT_CONFIG.shortcuts, 'bookmark'), false)
   })

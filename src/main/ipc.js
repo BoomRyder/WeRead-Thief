@@ -1,5 +1,5 @@
 const { ipcMain } = require('electron')
-const { mergeConfig } = require('../shared/config-schema')
+const { DEFAULT_CONFIG, mergeConfig } = require('../shared/config-schema')
 const packageInfo = require('../../package.json')
 
 let bound = false
@@ -26,6 +26,11 @@ function bindIpc(options) {
   ipcMain.handle('wt:get-config', event => {
     if (!isSettingsSender(event) || !runtime.store) return null
     return runtime.store.get()
+  })
+
+  ipcMain.handle('wt:get-defaults', event => {
+    if (!isSettingsSender(event)) return null
+    return mergeConfig(DEFAULT_CONFIG)
   })
 
   ipcMain.handle('wt:get-about', event => {

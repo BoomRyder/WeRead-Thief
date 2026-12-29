@@ -22,7 +22,7 @@ function openSettingsWindow() {
 
   settingsWindow = new BrowserWindow({
     width: 780,
-    height: 720,
+    height: 770,
     minWidth: 680,
     minHeight: 480,
     useContentSize: true,
