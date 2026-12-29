@@ -24,6 +24,7 @@
 - `src/preload/`：隔离世界
 - `src/renderer/settings/`：设置窗口
 - `src/renderer/immersive/`：沉浸窗口页面
+- `src/renderer/tray-menu/`：托盘右键菜单
 - `src/modes/normal/`：正常模式
 - `src/modes/immersive/`：沉浸模式
 - `src/shared/`：主进程与测试共用的纯逻辑

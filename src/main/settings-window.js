@@ -21,11 +21,13 @@ function openSettingsWindow() {
   }
 
   settingsWindow = new BrowserWindow({
-    width: 640,
-    height: 840,
+    width: 780,
+    height: 720,
+    minWidth: 680,
+    minHeight: 480,
     useContentSize: true,
     autoHideMenuBar: true,
-    backgroundColor: '#f4f1ea',
+    backgroundColor: '#f4f5f7',
     title: '设置',
     icon: APP_ICON_PATH,
     show: false,

@@ -2,53 +2,121 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'">
   <title>设置</title>
   <link rel="stylesheet" href="settings.css">
 </head>
 <body>
-  <header>
-    <h1>设置</h1>
-    <p>快捷键默认全局生效。沉浸模式会取出当前页文字后自行重绘。</p>
-  </header>
-  <section>
-    <h2>沉浸阅读</h2>
-    <label class="field">阅读模式
-      <select id="reading-mode">
-        <option value="normal">正常模式</option>
-        <option value="immersive">沉浸模式</option>
-      </select>
-    </label>
-    <label class="field">原始字号
-      <input id="source-font" type="number" min="1" max="7" step="1">
-    </label>
-    <label class="field">显示字号
-      <input id="display-font" type="number" min="14" max="48" step="1">
-    </label>
-    <label class="field">行间距
-      <input id="line-height" type="number" min="1" max="3" step="0.1">
-    </label>
-    <label class="field">左右边距
-      <input id="padding-x" type="number" min="0" max="100" step="1">
-    </label>
-    <label class="field">上下边距
-      <input id="padding-y" type="number" min="0" max="100" step="1">
-    </label>
-    <label class="field">配色
-      <select id="color-scheme">
-        <option value="light">白底黑字</option>
-        <option value="dark">黑底白字</option>
-      </select>
-    </label>
-    <label class="field">透明度
-      <input id="opacity" type="number" min="0" max="100" step="1">
-    </label>
-  </section>
-  <section>
-    <h2>快捷键</h2>
-    <div id="shortcut-list"></div>
-    <p id="error" hidden></p>
-  </section>
+  <nav class="sidebar" aria-label="设置分类">
+    <button type="button" class="nav-item" data-page="display" aria-current="page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M10 5v11M7.5 16h5"/></svg>
+      显示
+    </button>
+    <button type="button" class="nav-item" data-page="shortcuts">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M6 8.5h.01M10 8.5h.01M14 8.5h.01M7 11.5h6"/></svg>
+      快捷键
+    </button>
+    <button type="button" class="nav-item" data-page="about">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.5h.01"/></svg>
+      关于
+    </button>
+  </nav>
+
+  <main class="content">
+    <p id="error" role="alert" hidden></p>
+
+    <section class="page" id="page-display">
+      <h1>显示</h1>
+
+      <div class="preview-stage">
+        <div id="preview" class="preview">夜色渐深，窗外的风翻动着书页。  他合上书，望向远处亮起的灯火。</div>
+      </div>
+
+      <div class="group">
+        <div class="row">
+          <span class="label">阅读模式</span>
+          <div class="segmented" id="reading-mode" role="radiogroup" aria-label="阅读模式">
+            <button type="button" role="radio" data-value="normal">正常模式</button>
+            <button type="button" role="radio" data-value="immersive">沉浸模式</button>
+          </div>
+        </div>
+        <div class="row">
+          <label class="label" for="source-font">原始字号<small>决定每页的字数</small></label>
+          <div class="slider">
+            <input id="source-font" type="range" min="1" max="7" step="1">
+            <output for="source-font"></output>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="row">
+          <label class="label" for="display-font">显示字号</label>
+          <div class="slider">
+            <input id="display-font" type="range" min="14" max="48" step="1">
+            <output for="display-font"></output>
+          </div>
+        </div>
+        <div class="row">
+          <label class="label" for="line-height">行间距</label>
+          <div class="slider">
+            <input id="line-height" type="range" min="1" max="3" step="0.1">
+            <output for="line-height"></output>
+          </div>
+        </div>
+        <div class="row">
+          <label class="label" for="padding-x">左右边距</label>
+          <div class="slider">
+            <input id="padding-x" type="range" min="0" max="100" step="1">
+            <output for="padding-x"></output>
+          </div>
+        </div>
+        <div class="row">
+          <label class="label" for="padding-y">上下边距</label>
+          <div class="slider">
+            <input id="padding-y" type="range" min="0" max="100" step="1">
+            <output for="padding-y"></output>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">配色</span>
+          <div class="segmented" id="color-scheme" role="radiogroup" aria-label="配色">
+            <button type="button" role="radio" data-value="light">白底黑字</button>
+            <button type="button" role="radio" data-value="dark">黑底白字</button>
+          </div>
+        </div>
+        <div class="row">
+          <label class="label" for="opacity">透明度</label>
+          <div class="slider">
+            <input id="opacity" type="range" min="0" max="100" step="1">
+            <output for="opacity"></output>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-shortcuts" hidden>
+      <h1>快捷键</h1>
+      <p class="hint">点击右侧按键后按下新的组合键，按 Esc 取消。快捷键在其他程序中也能使用。</p>
+      <div class="group" id="shortcut-list"></div>
+    </section>
+
+    <section class="page" id="page-about" hidden>
+      <h1>关于</h1>
+      <div class="group about">
+        <img class="about-icon" src="../../../assets/icon.png" alt="">
+        <div>
+          <h2>WeRead-Thief</h2>
+          <p id="about-description"></p>
+        </div>
+      </div>
+      <dl class="group about-list">
+        <div class="row"><dt>版本</dt><dd id="about-version"></dd></div>
+        <div class="row"><dt>作者</dt><dd id="about-author"></dd></div>
+        <div class="row"><dt>许可</dt><dd id="about-license"></dd></div>
+      </dl>
+    </section>
+  </main>
   <script src="settings.js"></script>
 </body>
 </html>
