@@ -15,6 +15,9 @@ function createTray(handlers) {
     }
     const menu = Menu.buildFromTemplate(trayMenuTemplate().map(item => {
       if (item.type === 'separator') return { type: 'separator' }
+      if (item.id === 'toggleImmersive' && handlers.isImmersiveSelected) {
+        return { label: item.label, type: 'checkbox', checked: handlers.isImmersiveSelected(), click: clicks[item.id] }
+      }
       return { label: item.label, click: clicks[item.id] }
     }))
     tray.popUpContextMenu(menu)

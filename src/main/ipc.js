@@ -37,6 +37,10 @@ function bindIpc(options) {
     const current = runtime.store.get()
     const next = mergeConfig({
       ...current,
+      reader: {
+        ...current.reader,
+        ...(patch.reader || {})
+      },
       shortcuts: {
         ...current.shortcuts,
         ...(patch.shortcuts || {})

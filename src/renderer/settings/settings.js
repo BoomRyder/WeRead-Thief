@@ -21,6 +21,15 @@ function keyText(value) {
 
 function render(config) {
   currentConfig = config
+  document.getElementById('reading-mode').value = config.reader.mode
+  document.getElementById('source-font').value = String(config.reader.sourceFontSizeLevel)
+  document.getElementById('display-font').value = String(config.reader.displayFontSize)
+  document.getElementById('line-height').value = String(config.reader.lineHeight)
+  document.getElementById('padding-x').value = String(config.reader.paddingX)
+  document.getElementById('padding-y').value = String(config.reader.paddingY)
+  document.getElementById('color-scheme').value = config.reader.colorScheme
+  document.getElementById('opacity').value = String(config.reader.opacity)
+
   const list = document.getElementById('shortcut-list')
   list.replaceChildren()
   for (const action of Object.keys(ACTION_LABELS)) {
@@ -30,15 +39,12 @@ function render(config) {
     const name = document.createElement('span')
     name.textContent = ACTION_LABELS[action]
     row.append(name)
-    for (const index of [0, 1]) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = 'key'
-      button.dataset.action = action
-      button.dataset.index = String(index)
-      button.textContent = keyText(binding.keys[index])
-      row.append(button)
-    }
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'key'
+    button.dataset.action = action
+    button.textContent = keyText(binding.keys[0])
+    row.append(button)
     list.append(row)
   }
 }
@@ -55,6 +61,28 @@ function displayKey(event) {
   return event.key || ''
 }
 
+async function saveReader() {
+  if (!api || !currentConfig) return
+  const result = await api.saveConfig({
+    reader: {
+      sourceFontSizeLevel: Number(document.getElementById('source-font').value),
+      displayFontSize: Number(document.getElementById('display-font').value),
+      lineHeight: Number(document.getElementById('line-height').value),
+      paddingX: Number(document.getElementById('padding-x').value),
+      paddingY: Number(document.getElementById('padding-y').value),
+      colorScheme: document.getElementById('color-scheme').value,
+      opacity: Number(document.getElementById('opacity').value)
+    }
+  })
+  if (!result || !result.ok) {
+    showError((result && result.reason) || '保存失败')
+    render(currentConfig)
+    return
+  }
+  showError('')
+  render(result.config)
+}
+
 async function boot() {
   if (!api) {
     showError('设置接口不可用')
@@ -66,6 +94,27 @@ async function boot() {
     return
   }
   render(config)
+
+  for (const id of ['source-font', 'display-font', 'line-height', 'padding-x', 'padding-y', 'color-scheme', 'opacity']) {
+    document.getElementById(id).addEventListener('change', saveReader)
+  }
+
+  document.getElementById('reading-mode').addEventListener('change', async event => {
+    const result = await api.saveConfig({ reader: { mode: event.target.value } })
+    if (!result || !result.ok) {
+      showError((result && result.reason) || '保存失败')
+      render(currentConfig)
+      return
+    }
+    showError('')
+    render(result.config)
+  })
+
+  window.addEventListener('focus', async () => {
+    if (recording) return
+    const latest = await api.getConfig()
+    if (latest) render(latest)
+  })
 
   document.getElementById('shortcut-list').addEventListener('click', event => {
     const button = event.target.closest('.key')
@@ -92,9 +141,7 @@ async function boot() {
     if (event.shiftKey) parts.push('Shift')
     parts.push(displayKey(event))
     const action = recording.dataset.action
-    const index = Number(recording.dataset.index)
-    const keys = currentConfig.shortcuts[action].keys.slice(0, 2)
-    keys[index] = parts.join('+')
+    const keys = [parts.join('+')]
     recording.classList.remove('is-recording')
     recording = null
     const result = await api.saveConfig({

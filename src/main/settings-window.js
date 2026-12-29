@@ -22,7 +22,7 @@ function openSettingsWindow() {
 
   settingsWindow = new BrowserWindow({
     width: 640,
-    height: 480,
+    height: 840,
     useContentSize: true,
     autoHideMenuBar: true,
     backgroundColor: '#f4f1ea',
