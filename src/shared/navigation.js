@@ -15,7 +15,6 @@ function hostAllowed(hostname) {
   return ALLOWED_HOST_SUFFIXES.some(suffix => host.endsWith(suffix))
 }
 
-// 主窗口只允许微信读书及其腾讯登录域，避免 preload 跟着跳到陌生站点
 function isAllowedAppUrl(raw) {
   const url = parseUrl(raw)
   if (!url) return false

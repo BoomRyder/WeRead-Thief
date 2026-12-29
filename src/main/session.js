@@ -10,11 +10,8 @@ function guardAppNavigation(event, url) {
 function applySessionGuards(session, webContents) {
   session.setUserAgent(USER_AGENT)
   webContents.setUserAgent(USER_AGENT)
-
   webContents.on('will-navigate', guardAppNavigation)
   webContents.on('will-redirect', guardAppNavigation)
-
-  // 页面里新开窗口一律拒绝；只有 http/https 交给系统浏览器
   webContents.setWindowOpenHandler(({ url }) => {
     if (isSafeExternalUrl(url)) shell.openExternal(url)
     return { action: 'deny' }

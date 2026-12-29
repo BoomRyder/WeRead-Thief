@@ -1,28 +1,10 @@
-const { clampOpacity } = require('./opacity')
-const { normalizeWindowBounds } = require('./window-bounds')
-
-const COLOR_SCHEMES = new Set(['site', 'light', 'dark'])
-
 const DEFAULT_CONFIG = {
   schemaVersion: 1,
-  window: {
-    width: 1000,
-    height: 720,
-    x: null,
-    y: null
-  },
-  reader: {
-    immersiveDefault: true,
-    hideImages: false,
-    opacity: 0,
-    colorScheme: 'light'
-  },
   shortcuts: {
-    nextPage: { keys: ['Down', 'Right'], scope: 'app' },
-    prevPage: { keys: ['Up', 'Left'], scope: 'app' },
-    boss: { keys: ['Alt+Z', ''], scope: 'global' },
-    noImage: { keys: ['Alt+X', ''], scope: 'app' },
-    bookmark: { keys: ['Alt+B', ''], scope: 'app' }
+    nextPage: { keys: ['Down', 'Right'], scope: 'global' },
+    prevPage: { keys: ['Up', 'Left'], scope: 'global' },
+    boss: { keys: ['Alt+Q', ''], scope: 'global' },
+    toggleImmersive: { keys: ['Alt+I', ''], scope: 'global' }
   }
 }
 
@@ -57,11 +39,14 @@ function mergeKnown(defaults, saved) {
 
 function mergeConfig(saved) {
   const merged = mergeKnown(DEFAULT_CONFIG, saved)
-  merged.reader.opacity = clampOpacity(merged.reader.opacity)
-  if (!COLOR_SCHEMES.has(merged.reader.colorScheme)) {
-    merged.reader.colorScheme = DEFAULT_CONFIG.reader.colorScheme
+  for (const action of Object.keys(merged.shortcuts)) {
+    const binding = merged.shortcuts[action]
+    const keys = Array.isArray(binding.keys) ? binding.keys : DEFAULT_CONFIG.shortcuts[action].keys
+    merged.shortcuts[action] = {
+      keys: [String(keys[0] || ''), String(keys[1] || '')],
+      scope: 'global'
+    }
   }
-  merged.window = normalizeWindowBounds(merged.window)
   return merged
 }
 

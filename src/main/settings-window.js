@@ -1,21 +1,11 @@
 const path = require('path')
-const { BrowserWindow, app } = require('electron')
+const { BrowserWindow } = require('electron')
+const { APP_ICON_PATH } = require('../shared/icon-path')
 
 const SETTINGS_PRELOAD_PATH = path.join(__dirname, '..', 'preload', 'settings.js')
 const SETTINGS_HTML_PATH = path.join(__dirname, '..', 'renderer', 'settings', 'index.html')
 
 let settingsWindow = null
-let onWindowCreated = null
-let onWindowClosed = null
-
-function guardLocalNavigation(event, url) {
-  if (!String(url).startsWith('file:')) event.preventDefault()
-}
-
-function configureSettingsWindow({ onCreated, onClosed } = {}) {
-  onWindowCreated = onCreated || null
-  onWindowClosed = onClosed || null
-}
 
 function getSettingsWindow() {
   if (settingsWindow && !settingsWindow.isDestroyed()) return settingsWindow
@@ -31,16 +21,13 @@ function openSettingsWindow() {
   }
 
   settingsWindow = new BrowserWindow({
-    width: 720,
-    height: 520,
+    width: 640,
+    height: 480,
     useContentSize: true,
-    resizable: false,
-    maximizable: false,
-    fullscreenable: false,
     autoHideMenuBar: true,
-    backgroundColor: '#2C261F',
+    backgroundColor: '#f4f1ea',
     title: '设置',
-    icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
+    icon: APP_ICON_PATH,
     show: false,
     webPreferences: {
       preload: SETTINGS_PRELOAD_PATH,
@@ -49,29 +36,15 @@ function openSettingsWindow() {
     }
   })
 
-  settingsWindow.webContents.on('will-navigate', guardLocalNavigation)
-  settingsWindow.webContents.on('will-redirect', guardLocalNavigation)
-  settingsWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-
+  settingsWindow.webContents.on('will-navigate', event => event.preventDefault())
   settingsWindow.once('ready-to-show', () => {
     if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.show()
   })
-
   settingsWindow.on('closed', () => {
     settingsWindow = null
-    if (typeof onWindowClosed === 'function') onWindowClosed()
   })
-
-  if (typeof onWindowCreated === 'function') onWindowCreated(settingsWindow)
-
-  settingsWindow.loadFile(SETTINGS_HTML_PATH, {
-    query: { version: app.getVersion() }
-  })
+  settingsWindow.loadFile(SETTINGS_HTML_PATH)
   return settingsWindow
 }
 
-module.exports = {
-  configureSettingsWindow,
-  openSettingsWindow,
-  getSettingsWindow
-}
+module.exports = { openSettingsWindow, getSettingsWindow }

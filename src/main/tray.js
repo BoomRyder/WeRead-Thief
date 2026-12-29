@@ -1,27 +1,16 @@
-const path = require('path')
 const { Tray, Menu, nativeImage } = require('electron')
 const { trayMenuTemplate } = require('../shared/app-menu')
-
-const TRAY_ICON_PATH = path.join(__dirname, '..', '..', 'assets', 'icon.png')
-
-function bossTooltip(shortcuts) {
-  const keys = shortcuts && shortcuts.boss && Array.isArray(shortcuts.boss.keys)
-    ? shortcuts.boss.keys.filter(Boolean)
-    : []
-  return keys.length ? `WeRead-Thief  ${keys.join(' / ')}` : 'WeRead-Thief'
-}
+const { APP_ICON_PATH } = require('../shared/icon-path')
 
 function createTray(handlers) {
-  const icon = nativeImage.createFromPath(TRAY_ICON_PATH).resize({ width: 32, height: 32 })
-  const tray = new Tray(icon)
-  tray.setToolTip(bossTooltip(handlers.getShortcuts()))
+  let tray = null
 
   function popupMenu() {
+    if (!tray) return
     const clicks = {
-      toggleVisible: () => handlers.onToggleVisible(),
       settings: () => handlers.onOpenSettings(),
       toggleImmersive: () => handlers.onToggleImmersive(),
-      toggleNoImage: () => handlers.onToggleNoImage(),
+      goHome: () => handlers.onGoHome(),
       quit: () => handlers.onQuit()
     }
     const menu = Menu.buildFromTemplate(trayMenuTemplate().map(item => {
@@ -31,14 +20,24 @@ function createTray(handlers) {
     tray.popUpContextMenu(menu)
   }
 
-  tray.on('click', () => handlers.onToggleVisible())
-  tray.on('right-click', popupMenu)
-
-  function refresh() {
-    tray.setToolTip(bossTooltip(handlers.getShortcuts()))
+  function show() {
+    if (tray) return tray
+    const icon = nativeImage.createFromPath(APP_ICON_PATH).resize({ width: 32, height: 32 })
+    tray = new Tray(icon)
+    tray.setToolTip('WeRead-Thief')
+    tray.on('click', () => handlers.onToggleVisible())
+    tray.on('right-click', popupMenu)
+    return tray
   }
 
-  return { tray, refresh }
+  function hide() {
+    if (!tray) return
+    tray.destroy()
+    tray = null
+  }
+
+  show()
+  return { show, hide }
 }
 
-module.exports = { createTray, bossTooltip }
+module.exports = { createTray }
