@@ -7,7 +7,7 @@
 [![electron](https://img.shields.io/badge/Electron-33-47848F)](https://www.electronjs.org/)
 [![version](https://img.shields.io/badge/version-2.0.0-lightgrey)](./package.json)
 
-[✨ 核心特性](#-核心特性) • [🚀 快速开始](#-快速开始) • [⌨️ 快捷键](#-快捷键) • [⚙️ 配置与数据](#-配置与数据) • [🔧 开发](#-开发) • [📜 使用声明](#-使用声明)
+[✨ 核心特性](#-核心特性) • [🚀 快速开始](#-快速开始) • [⌨️ 快捷键](#-快捷键) • [⚙️ 配置与数据](#-配置与数据) • [🔧 开发与构建](#-开发与构建) • [📜 使用声明](#-使用声明)
 
 ---
 
@@ -27,7 +27,7 @@ WeRead-Thief 用 Electron 打开 [https://weread.qq.com/](https://weread.qq.com/
 
 ## 🚀 快速开始
 
-需要 Windows、Node.js 和 npm：
+需要 Windows。安装版直接运行安装包；开发期需要 Node.js 和 npm：
 
 ```bash
 npm install
@@ -60,7 +60,7 @@ Windows 上如果当前 shell 带着 `ELECTRON_RUN_AS_NODE=1`，Electron 会退�
 
 配置里主要是阅读模式、显示参数、沉浸窗口位置大小和快捷键。改完立即生效。
 
-## 🔧 开发
+## 🔧 开发与构建
 
 ### 环境要求
 
@@ -74,7 +74,11 @@ Windows 上如果当前 shell 带着 `ELECTRON_RUN_AS_NODE=1`，Electron 会退�
 npm install    # 安装依赖
 npm start      # 启动阅读窗口
 npm test       # 运行单元测试
+npm run pack   # 生成 dist/win-unpacked
+npm run installer  # 生成 dist/WeRead-Thief-2.0.0-Setup.exe
 ```
+
+安装包默认装到 `%LOCALAPPDATA%\Programs\WeRead-Thief`，不需要管理员权限。
 
 ### 目录
 
@@ -89,6 +93,7 @@ src/modes/immersive/      沉浸模式：取字、排版、窗口
 src/shared/               主进程共用的纯逻辑
 assets/                   运行时图标
 test/                     单元测试
+installer/                Inno Setup 安装脚本
 ```
 
 阅读窗口保持 `contextIsolation: true`、`nodeIntegration: false`，不向微信读书页面暴露 IPC。翻页、原始字号同步和正文取字由主进程在页面主世界执行。

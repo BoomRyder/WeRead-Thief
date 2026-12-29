@@ -7,9 +7,40 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "pack": "electron-builder --win dir --x64",
+    "installer": "node installer/build-installer.js"
   },
   "devDependencies": {
-    "electron": "^33.0.0"
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.boomryder.wereadthief",
+    "productName": "WeRead-Thief",
+    "copyright": "Copyright © 2026 BoomRyder",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "electronDist": "node_modules/electron/dist",
+    "compression": "maximum",
+    "win": {
+      "icon": "assets/icon.png",
+      "executableName": "WeRead-Thief",
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
   }
 }
