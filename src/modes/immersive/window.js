@@ -43,6 +43,7 @@ async function createImmersiveView({ bounds, onReady, onClose, onBoundsChange, i
     minWidth: 240,
     minHeight: 40,
     frame: false,
+    alwaysOnTop: true,
     resizable: true,
     maximizable: false,
     fullscreenable: false,
