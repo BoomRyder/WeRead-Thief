@@ -1,6 +1,7 @@
 node_modules/
 dist/
 WeReadThief/
+.cursor/rules/
 *.log
 .DS_Store
 Thumbs.db
